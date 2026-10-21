@@ -26,7 +26,7 @@ services:
       tinybird__stats__endpoint: ${TINYBIRD_API_URL:-https://api.tinybird.co}
 
     volumes:
-      - ${APP_DIR:-.}/data/ghost:/var/lib/ghost/content
+      - ${APP_DIR:-.}/ghost:/var/lib/ghost/content
     depends_on:
       db:
         condition: service_healthy
@@ -54,7 +54,7 @@ services:
       MYSQL_DATABASE: ghost
       MYSQL_MULTIPLE_DATABASES: activitypub
     volumes:
-      - ${APP_DIR:-.}/data/mysql:/var/lib/mysql
+      - ${APP_DIR:-.}/mysql:/var/lib/mysql
       - ./mysql-init:/docker-entrypoint-initdb.d
     healthcheck:
       test: mysqladmin ping -p$$MYSQL_ROOT_PASSWORD -h 127.0.0.1
@@ -73,7 +73,7 @@ services:
     ports:
       - 3333:3000
     volumes:
-      - ${APP_DIR:-.}/data/traffic-analytics:/data
+      - ${APP_DIR:-.}/traffic-analytics:/data
     environment:
       NODE_ENV: production
       PROXY_TARGET: ${TINYBIRD_API_URL:-https://api.tinybird.co}/v0/events
@@ -91,7 +91,7 @@ services:
     expose:
       - "8080"
     volumes:
-      - ${APP_DIR:-.}/data/activitypub:/opt/activitypub/content
+      - ${APP_DIR:-.}/activitypub:/opt/activitypub/content
     environment:
       # See https://github.com/TryGhost/ActivityPub/blob/main/docs/env-vars.md
       NODE_ENV: production
@@ -119,8 +119,8 @@ services:
     working_dir: /home/tinybird
     command: /usr/local/bin/tinybird-login
     volumes:
-      - ${APP_DIR:-.}/data/ghost_tinybird_home:/home/tinybird
-      - ${APP_DIR:-.}/data/ghost_tinybird_files:/data/tinybird
+      - ${APP_DIR:-.}/ghost_tinybird_home:/home/tinybird
+      - ${APP_DIR:-.}/ghost_tinybird_files:/data/tinybird
     profiles: [analytics]
     networks:
       - ghost_network
@@ -141,7 +141,7 @@ services:
         fi
       "
     volumes:
-      - ${APP_DIR:-.}/data/ghost_tinybird_files:/data/tinybird
+      - ${APP_DIR:-.}/ghost_tinybird_files:/data/tinybird
     depends_on:
       tinybird-login:
         condition: service_completed_successfully
@@ -160,8 +160,8 @@ services:
         tb-wrapper --cloud deploy
       "
     volumes:
-      - ${APP_DIR:-.}/data/ghost_tinybird_home:/home/tinybird
-      - ${APP_DIR:-.}/data/ghost_tinybird_files:/data/tinybird
+      - ${APP_DIR:-.}/ghost_tinybird_home:/home/tinybird
+      - ${APP_DIR:-.}/ghost_tinybird_files:/data/tinybird
     depends_on:
       tinybird-sync:
         condition: service_completed_successfully
