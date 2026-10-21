@@ -1,0 +1,26 @@
+services:
+  ddclient:
+    image: lscr.io/linuxserver/ddclient:latest
+    container_name: ddclient
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Zurich
+      - DDCLIENT_SERVER=${DDCLIENT_SERVER}
+      - DDCLIENT_LOGIN=${DDCLIENT_LOGIN}
+      - DDCLIENT_PASSWORD=${DDCLIENT_PASSWORD}
+      - DDCLIENT_HOST=${DDCLIENT_HOST}
+    entrypoint: >
+      /bin/bash -c "
+      mkdir -p /config &&
+      echo 'daemon=600' > /config/ddclient.conf &&
+      echo 'ssl=yes' >> /config/ddclient.conf &&
+      echo 'use=web, web=ipify-ipv4' >> /config/ddclient.conf &&
+      echo 'protocol=dyndns2' >> /config/ddclient.conf &&
+      echo 'server='$${DDCLIENT_SERVER} >> /config/ddclient.conf &&
+      echo 'login='$${DDCLIENT_LOGIN} >> /config/ddclient.conf &&
+      echo 'password='$${DDCLIENT_PASSWORD} >> /config/ddclient.conf &&
+      echo $${DDCLIENT_HOST} >> /config/ddclient.conf &&
+      exec /init
+      "
+    restart: unless-stopped
