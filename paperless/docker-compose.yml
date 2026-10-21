@@ -1,0 +1,39 @@
+services:
+  redis-broker:
+    image: docker.io/library/redis:8
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+
+  db:
+    image: docker.io/library/postgres:17
+    restart: unless-stopped
+    volumes:
+      - ${APP_DIR:-.}/db:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${DB_PASSWORD:? Missing required database password}
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis-broker
+    ports:
+      - "9999:8000"
+    volumes:
+      - ${APP_DIR:-.}/data:/usr/src/paperless/data
+      - ${APP_DIR:-.}/media:/usr/src/paperless/media
+      - ./export:/usr/src/paperless/export
+      - ${CONSUME_DIR}:/usr/src/paperless/consume
+    env_file: ${ENV_FILE}
+    environment:
+      PAPERLESS_REDIS: redis://redis-broker:6379
+      PAPERLESS_DBHOST: db
+      USERMAP_UID: 1000
+      USERMAP_GID: 1000
+
+volumes:
+  redisdata:
