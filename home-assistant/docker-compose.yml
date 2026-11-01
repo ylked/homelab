@@ -14,11 +14,24 @@ services:
     image: ghcr.io/music-assistant/server:latest # <<< Desired release version here (or use beta to get the latest beta version)
     container_name: music-assistant-server
     restart: unless-stopped
-    # Network mode must be set to host for MA to discover and stream to players (see networking note below)
-    network_mode: host
+    # Own LAN address via macvlan instead of host networking, so MA only
+    # advertises 192.168.88.41 and not the Docker bridge addresses
+    networks:
+      lan:
+        ipv4_address: 192.168.88.41
     volumes:
       - ${HOME_ASSISTANT_APP_DIR:-.}/musicdata:/data/
     environment:
       # Provide logging level as environment variable.
       # default=info, possible=(critical, error, warning, info, debug)
       - LOG_LEVEL=info
+
+networks:
+  lan:
+    driver: macvlan
+    driver_opts:
+      parent: enp1s0
+    ipam:
+      config:
+        - subnet: 192.168.88.0/24
+          gateway: 192.168.88.1
