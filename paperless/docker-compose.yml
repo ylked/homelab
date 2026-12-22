@@ -35,5 +35,23 @@ services:
       USERMAP_UID: 1000
       USERMAP_GID: 1000
 
+  paperless-gpt:
+    image: icereed/paperless-gpt:latest
+    restart: unless-stopped
+    environment:
+      PAPERLESS_BASE_URL: https://paperless.ykd.ch
+      PAPERLESS_API_TOKEN: ${PXGPT_PAPERLESS_API_TOKEN:-}
+      LLM_PROVIDER: ${PXGPT_LLM_PROVIDER}
+      LLM_MODEL: ${PXGPT_LLM_MODEL}
+      OPENAI_API_KEY: ${PXGPT_LLM_API_KEY}
+      OPENAI_BASE_URL: ${PXGPT_LLM_BASE_URL}
+      LLM_LANGUAGE: ${PXGPT_LLM_LANGUAGE}
+    volumes:
+      - ${APP_DIR:-.}/paperless-gpt/prompts:/app/prompts
+      - ${APP_DIR:-.}/paperless-gpt/config:/app/config
+      - ${APP_DIR:-.}/paperless-gpt/db:/app/db
+    ports:
+      - "8955:8080"  # home network only, don't expose it to the internet
+
 volumes:
   redisdata:
