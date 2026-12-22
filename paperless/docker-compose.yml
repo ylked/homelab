@@ -46,6 +46,10 @@ services:
       OPENAI_API_KEY: ${PXGPT_LLM_API_KEY}
       OPENAI_BASE_URL: ${PXGPT_LLM_BASE_URL}
       LLM_LANGUAGE: ${PXGPT_LLM_LANGUAGE}
+      OCR_PROVIDER: ${PXGPT_OCR_PROVIDER}
+      VISION_LLM_PROVIDER: ${PXGPT_VISION_LLM_PROVIDER}
+      VISION_LLM_MODEL: ${PXGPT_VISION_LLM_MODEL}
+
     volumes:
       - ${APP_DIR:-.}/paperless-gpt/prompts:/app/prompts
       - ${APP_DIR:-.}/paperless-gpt/config:/app/config
