@@ -14,12 +14,8 @@ services:
 
   redis:
     image: redis
-    env_file: ${ENV_FILE:-.env}
     expose:
       - "6379"
-    # volumes:
-    #  - ./redis.conf:/redis.conf
-    command: ["redis-server", "/redis.conf"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
