@@ -14,7 +14,7 @@ services:
 
   redis:
     image: redis
-    env_file: .env
+    env_file: ${ENV_FILE:-.env}
     expose:
       - "6379"
     # volumes:
