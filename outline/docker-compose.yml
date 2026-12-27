@@ -28,7 +28,7 @@ services:
 
   postgres:
     image: postgres:18
-    env_file: .env
+    env_file: ${ENV_FILE:-.env}
     expose:
       - "5432"
     volumes:
